@@ -173,6 +173,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="检查 Agent Skill 目录")
     parser.add_argument("path", type=Path, help="技能目录")
     parser.add_argument("--strict", action="store_true", help="警告也返回失败")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="报告语言 / report language")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     args = parser.parse_args()
 
@@ -189,16 +190,21 @@ def main() -> int:
             "warnings": [asdict(issue) for issue in warnings],
         }, ensure_ascii=False, indent=2))
     else:
-        print(f"检查目录：{args.path.resolve()}")
-        for title, group in (("错误", errors), ("警告", warnings)):
-            print(f"\n{title}（{len(group)}）")
+        en = args.lang == "en"
+        print(f"{'Checked' if en else '检查目录'}: {args.path.resolve()}" if en else f"检查目录：{args.path.resolve()}")
+        for title, group in ((("Errors" if en else "错误"), errors), (("Warnings" if en else "警告"), warnings)):
+            print(f"\n{title} ({len(group)})" if en else f"\n{title}（{len(group)}）")
             if not group:
-                print("- 无")
+                print("- None" if en else "- 无")
             for issue in group:
                 location = issue.path + (f":{issue.line}" if issue.line else "")
                 print(f"- {location}：{issue.message}")
-        print(f"\n结果：{'通过' if passed else '未通过'}")
-        print("说明：这是静态扫描，不能证明技能绝对安全；第三方脚本仍需人工阅读。")
+        if en:
+            print(f"\nResult: {'passed' if passed else 'failed'}")
+            print("Note: static scanning cannot prove a skill is absolutely safe; read third-party scripts manually.")
+        else:
+            print(f"\n结果：{'通过' if passed else '未通过'}")
+            print("说明：这是静态扫描，不能证明技能绝对安全；第三方脚本仍需人工阅读。")
     return 0 if passed else 1
 
 
