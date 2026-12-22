@@ -1,11 +1,28 @@
 ---
 name: agent-skill-doctor
-description: 检查一个 Agent Skill 是否能被正确发现、安全安装和可靠执行。校验 SKILL.md frontmatter、目录结构、失效本地链接、占位符、危险命令、疑似密钥和缺失许可证，并给出可执行的修复清单。适用于发布技能到 GitHub 前、安装第三方技能前和技能仓库 CI 检查。
+description: Bilingual Chinese and English pre-publish health check for Agent Skills. Validate SKILL.md frontmatter, folder structure, broken local links, placeholders, dangerous commands, likely secrets, and missing licenses, with a concrete repair list. 中英双语技能体检：检查 SKILL.md frontmatter、目录结构、失效本地链接、占位符、危险命令、疑似密钥和缺失许可证，并给出可执行的修复清单。Use before publishing a skill, installing a third-party skill, or running skill-repository CI.
 ---
 
 # Agent Skill Doctor
 
 在发布或安装技能前做一次体检。目标不是给技能打主观分，而是找出会让它无法触发、无法运行或带来安全风险的具体问题。
+
+## Language / 语言
+
+- Reply in the user's language. Chinese input gets a Chinese report; English
+  input gets an English report. 中文输入用中文汇报，英文输入用英文汇报。
+- Run the validator with `--lang zh` or `--lang en` to match.
+
+## English summary
+
+Check structure first: `SKILL.md` exists, frontmatter has a valid `name` and
+a clear `description`, and README and license are present. Then check content:
+local Markdown links resolve, no unfinished placeholders, code fences close.
+Then check safety: no download-and-execute commands, no recursive deletion of
+system folders, no overly broad permissions, no dynamic remote code, and no
+likely plaintext API keys, tokens, passwords, or private keys. Report errors,
+warnings, and passed checks with file, line, and repair steps. Static scanning
+cannot prove a skill is absolutely safe.
 
 ## 使用方法
 
@@ -13,6 +30,8 @@ description: 检查一个 Agent Skill 是否能被正确发现、安全安装和
 python3 scripts/validate_skill.py path/to/skill
 python3 scripts/validate_skill.py path/to/skill --json
 python3 scripts/validate_skill.py path/to/skill --strict
+python3 scripts/validate_skill.py path/to/skill --lang en
+python3 scripts/validate_skill.py path/to/skill --lang zh
 ```
 
 - 默认模式：发现错误时退出码为 `1`，只有警告时退出码为 `0`。
